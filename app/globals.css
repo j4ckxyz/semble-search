@@ -1,26 +1,291 @@
 @import "tailwindcss";
 
+/* ─── Color tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  /* Surfaces — warm-tinted toward hue 75 (yellow-tan) */
+  --color-bg:      oklch(98.5% 0.006 75);
+  --color-surface: oklch(96%   0.009 75);
+  --color-border:  oklch(88%   0.012 75);
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Text */
+  --color-text:    oklch(20%   0.020 55);
+  --color-muted:   oklch(50%   0.025 55);
+
+  /* Accent — deep forest green */
+  --color-accent:       oklch(40%  0.16 155);
+  --color-accent-hover: oklch(35%  0.17 155);
+  --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 88%);
+
+  /* Links */
+  --color-link:         oklch(40%  0.16 155);
+  --color-link-visited: oklch(37%  0.12 155);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    /* Surfaces — very dark, slight cool undertone */
+    --color-bg:      oklch(15%  0.015 255);
+    --color-surface: oklch(19%  0.018 255);
+    --color-border:  oklch(28%  0.022 255);
+
+    /* Text */
+    --color-text:    oklch(93%  0.008 75);
+    --color-muted:   oklch(60%  0.018 75);
+
+    /* Accent — lighter forest green for dark bg */
+    --color-accent:       oklch(68%  0.20 155);
+    --color-accent-hover: oklch(73%  0.20 155);
+    --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 85%);
+
+    /* Links */
+    --color-link:         oklch(68%  0.20 155);
+    --color-link-visited: oklch(62%  0.15 155);
   }
 }
 
+/* ─── Typography tokens ──────────────────────────────────────────────────── */
+:root {
+  /* Display / title font: always Vollkorn regardless of user font setting */
+  --ff-display: var(--font-vollkorn), Georgia, serif;
+  /* Body / UI font: user-switchable via settings */
+  --ff: var(--font-fira), system-ui, sans-serif;
+  --fs-base: 16px;
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light dark;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--ff);
+  font-size: var(--fs-base);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+
+a {
+  color: var(--color-link);
+}
+a:visited {
+  color: var(--color-link-visited);
+}
+
+/* ─── Search input ───────────────────────────────────────────────────────── */
+.search-input {
+  width: 100%;
+  padding: 13px 20px;
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: 6px;
+  font-family: var(--ff);
+  font-size: var(--fs-base);
+  color: var(--color-text);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.search-input::placeholder {
+  color: var(--color-muted);
+}
+
+.search-input:hover {
+  border-color: var(--color-muted);
+  background: var(--color-bg);
+}
+
+.search-input:focus {
+  border-color: var(--color-accent);
+  background: var(--color-bg);
+  box-shadow: 0 0 0 3px var(--color-accent-dim);
+}
+
+/* Search input on results page — slightly compact */
+.search-input-sm {
+  padding: 9px 16px;
+  font-size: calc(var(--fs-base) * 0.9375);
+}
+
+/* ─── Buttons ────────────────────────────────────────────────────────────── */
+.btn-primary {
+  padding: 10px 22px;
+  background: var(--color-accent);
+  color: oklch(98% 0.005 155);
+  border: 1.5px solid var(--color-accent);
+  border-radius: 6px;
+  font-family: var(--ff);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: oklch(98% 0.005 155);
+}
+
+.btn-secondary {
+  padding: 10px 22px;
+  background: transparent;
+  color: var(--color-text);
+  border: 1.5px solid var(--color-border);
+  border-radius: 6px;
+  font-family: var(--ff);
+  font-size: 0.9rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ─── Result card ────────────────────────────────────────────────────────── */
+.result-card {
+  padding: 20px 0;
+  max-width: 640px;
+}
+
+/* Social proof — top of card when present */
+.result-social {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.result-social-text {
+  font-size: 0.8125rem;
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+.result-social-text a {
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.result-social-text a:hover {
+  text-decoration: underline;
+}
+
+/* Title — Vollkorn serif, always */
+.result-title {
+  font-family: var(--ff-display);
+  font-size: calc(var(--fs-base) * 1.2);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-link);
+  text-decoration: none;
+  display: block;
+}
+
+.result-title:visited {
+  color: var(--color-link-visited);
+}
+
+.result-title:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* Breadcrumb / URL */
+.result-breadcrumb {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Description */
+.result-description {
+  font-size: calc(var(--fs-base) * 0.9375);
+  color: var(--color-muted);
+  line-height: 1.58;
+  margin-top: 5px;
+  max-width: 65ch;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Metadata row */
+.result-meta {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.result-in-library {
+  color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* ─── Scope tabs ─────────────────────────────────────────────────────────── */
+.scope-tab {
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  text-decoration: none;
+  padding-bottom: 10px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.12s ease, border-color 0.12s ease;
+  white-space: nowrap;
+  font-family: var(--ff);
+}
+
+.scope-tab:hover {
+  color: var(--color-text);
+}
+
+.scope-tab-active {
+  color: var(--color-accent);
+  border-bottom-color: var(--color-accent);
+  font-weight: 500;
+}
+
+/* ─── Settings panel ─────────────────────────────────────────────────────── */
+.settings-panel {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 24px oklch(0% 0 0 / 0.10), 0 1px 4px oklch(0% 0 0 / 0.06);
+  animation: panel-in 0.14s ease-out forwards;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.975); }
+  to   { opacity: 1; transform: translateY(0)   scale(1); }
+}
+
+/* ─── Utilities ──────────────────────────────────────────────────────────── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--color-border);
 }

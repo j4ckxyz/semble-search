@@ -29,11 +29,11 @@ export default function HomeSearch() {
           className="search-input"
         />
 
-        <div className="flex gap-3 justify-center">
-          <button type="submit" className="btn-primary">
+        <div className="flex flex-wrap gap-3 justify-center">
+          <button type="submit" className="btn-primary justify-center">
             Search my network
           </button>
-          <button type="button" onClick={exploreNetwork} className="btn-secondary">
+          <button type="button" onClick={exploreNetwork} className="btn-secondary justify-center">
             Explore all Semble
           </button>
         </div>

@@ -73,7 +73,7 @@ export default function SettingsPanel() {
               </span>
               <button
                 onClick={() => setOpen(false)}
-                className="w-5 h-5 flex items-center justify-center rounded text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors text-lg leading-none"
+                className="w-8 h-8 flex items-center justify-center rounded text-[var(--color-muted)] hover:text-[var(--color-text)] transition-colors text-xl leading-none"
                 aria-label="Close"
               >
                 ×
@@ -91,7 +91,7 @@ export default function SettingsPanel() {
                   <button
                     key={f.value}
                     onClick={() => update({ fontFamily: f.value })}
-                    className="flex items-center gap-2.5 w-full px-2.5 py-1.5 rounded-md text-left transition-colors"
+                    className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-left transition-colors"
                     style={{
                       background: active ? 'var(--color-accent-dim)' : 'transparent',
                       color: active ? 'var(--color-accent)' : 'var(--color-text)',
@@ -131,7 +131,7 @@ export default function SettingsPanel() {
                     <button
                       key={sz.value}
                       onClick={() => update({ fontSize: sz.value })}
-                      className="flex-1 py-1.5 rounded-md text-sm font-medium transition-colors border"
+                      className="flex-1 py-2.5 rounded-md text-sm font-medium transition-colors border"
                       style={{
                         background: active ? 'var(--color-accent-dim)' : 'transparent',
                         color: active ? 'var(--color-accent)' : 'var(--color-muted)',

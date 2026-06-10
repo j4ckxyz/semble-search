@@ -51,13 +51,7 @@ export default async function SearchPage({ searchParams }: Props) {
           <div className="flex items-center gap-1 shrink-0 ml-2 relative">
             <SettingsPanel />
             <form action={logoutAction}>
-              <button
-                type="submit"
-                className="text-xs px-2.5 py-1.5 rounded-md transition-colors"
-                style={{ color: 'var(--color-muted)', fontFamily: 'var(--ff)' }}
-                onMouseEnter={(e) => { (e.target as HTMLElement).style.color = 'var(--color-text)'; (e.target as HTMLElement).style.background = 'var(--color-surface)' }}
-                onMouseLeave={(e) => { (e.target as HTMLElement).style.color = 'var(--color-muted)'; (e.target as HTMLElement).style.background = 'transparent' }}
-              >
+              <button type="submit" className="btn-ghost">
                 Sign out
               </button>
             </form>
@@ -65,7 +59,7 @@ export default async function SearchPage({ searchParams }: Props) {
         </div>
 
         {/* Scope tabs */}
-        <div className="max-w-4xl mx-auto px-5 flex gap-6 pl-[calc(1.25rem+38px)]">
+        <div className="max-w-4xl mx-auto px-5 flex gap-6 sm:pl-[calc(1.25rem+38px)]">
           <Link
             href={`/search?q=${q}&scope=following`}
             className={`scope-tab ${scope === 'following' ? 'scope-tab-active' : ''}`}
@@ -82,7 +76,7 @@ export default async function SearchPage({ searchParams }: Props) {
       </header>
 
       {/* ── Results ──────────────────────────────────────────────────────── */}
-      <main className="max-w-4xl mx-auto w-full px-5 py-5 pl-[calc(1.25rem+38px)] flex-1">
+      <main className="max-w-4xl mx-auto w-full px-5 py-5 sm:pl-[calc(1.25rem+38px)] flex-1">
         {error ? (
           <ErrorState message={error} />
         ) : !searchResult || searchResult.results.length === 0 ? (

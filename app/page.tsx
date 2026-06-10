@@ -18,10 +18,7 @@ export default async function HomePage({ searchParams }: Props) {
       <nav className="flex justify-end items-center px-5 pt-4 pb-2 gap-1 shrink-0">
         {isLoggedIn && (
           <form action={logoutAction}>
-            <button
-              type="submit"
-              className="text-sm text-[var(--color-muted)] hover:text-[var(--color-text)] px-3 py-1.5 rounded hover:bg-gray-100 transition-colors"
-            >
+            <button type="submit" className="btn-ghost">
               Sign out
             </button>
           </form>
@@ -31,13 +28,13 @@ export default async function HomePage({ searchParams }: Props) {
         </div>
       </nav>
 
-      {/* Centered main content — offset slightly above true center like Google */}
-      <main className="flex-1 flex flex-col items-center justify-center -mt-12 px-4">
+      {/* Centered main content — pb offsets it above true vertical center */}
+      <main className="flex-1 flex flex-col items-center justify-center px-4 pb-[12vh]">
         {isLoggedIn ? <HomeSearch /> : <LoginForm error={params.error} />}
       </main>
 
       {/* Footer */}
-      <footer className="shrink-0 border-t border-gray-200 py-3 px-6">
+      <footer className="shrink-0 border-t border-[var(--color-border)] py-3 px-6">
         <p className="text-xs text-center text-[var(--color-muted)]">
           Social search — results ranked by people you trust
         </p>

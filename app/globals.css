@@ -160,6 +160,29 @@ a:visited {
   color: var(--color-accent);
 }
 
+/* Ghost button — de-emphasized action (sign out, nav links) */
+.btn-ghost {
+  padding: 7px 10px;
+  background: transparent;
+  color: var(--color-muted);
+  border: none;
+  border-radius: 6px;
+  font-family: var(--ff);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.btn-ghost:hover {
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
 /* ─── Result card ────────────────────────────────────────────────────────── */
 .result-card {
   padding: 20px 0;
@@ -288,4 +311,12 @@ a:visited {
 .divider {
   border: none;
   border-top: 1px solid var(--color-border);
+}
+
+/* ─── Reduced motion ─────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

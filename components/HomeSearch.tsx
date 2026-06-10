@@ -26,7 +26,7 @@ export default function HomeSearch() {
           placeholder="Search what your people have saved"
           autoFocus
           required
-          className="search-input"
+          className="search-input search-input-home"
         />
 
         <div className="flex flex-wrap gap-3 justify-center">

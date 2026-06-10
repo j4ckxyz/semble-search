@@ -1,58 +1,64 @@
 @import "tailwindcss";
 
-/* ─── Color tokens ─────────────────────────────────────────────────────────── */
+/* ─── Color tokens ────────────────────────────────────────────────────────── */
 :root {
-  /* Surfaces — warm-tinted toward hue 75 (yellow-tan) */
-  --color-bg:      oklch(98.5% 0.006 75);
-  --color-surface: oklch(96%   0.009 75);
-  --color-border:  oklch(88%   0.012 75);
+  /* Surfaces — warm cream, clean and airy */
+  --color-bg:      oklch(99%   0.003  80);
+  --color-surface: oklch(96.5% 0.006  80);
+  --color-border:  oklch(91%   0.007  80);
 
   /* Text */
-  --color-text:    oklch(20%   0.020 55);
-  --color-muted:   oklch(50%   0.025 55);
+  --color-text:    oklch(17%   0.016  55);
+  --color-muted:   oklch(54%   0.018  60);
 
-  /* Accent — deep forest green */
-  --color-accent:       oklch(40%  0.16 155);
-  --color-accent-hover: oklch(35%  0.17 155);
-  --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 88%);
+  /* Forest green — primary accent */
+  --color-accent:       oklch(34%  0.14  155);
+  --color-accent-hover: oklch(29%  0.15  155);
+  --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 90%);
+
+  /* Amber — warmth, social highlights */
+  --color-orange:       oklch(62%  0.16  50);
+  --color-orange-dim:   color-mix(in oklch, var(--color-orange), transparent 88%);
 
   /* Links */
-  --color-link:         oklch(40%  0.16 155);
-  --color-link-visited: oklch(37%  0.12 155);
+  --color-link:         oklch(34%  0.14  155);
+  --color-link-visited: oklch(32%  0.10  155);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    /* Surfaces — very dark, slight cool undertone */
-    --color-bg:      oklch(15%  0.015 255);
-    --color-surface: oklch(19%  0.018 255);
-    --color-border:  oklch(28%  0.022 255);
+    /* Surfaces — warm forest floor, not cold terminal */
+    --color-bg:      oklch(13%  0.010  110);
+    --color-surface: oklch(17%  0.013  110);
+    --color-border:  oklch(26%  0.018  110);
 
     /* Text */
-    --color-text:    oklch(93%  0.008 75);
-    --color-muted:   oklch(60%  0.018 75);
+    --color-text:    oklch(94%  0.006  80);
+    --color-muted:   oklch(62%  0.012  80);
 
-    /* Accent — lighter forest green for dark bg */
-    --color-accent:       oklch(68%  0.20 155);
-    --color-accent-hover: oklch(73%  0.20 155);
-    --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 85%);
+    /* Accent */
+    --color-accent:       oklch(70%  0.20  155);
+    --color-accent-hover: oklch(75%  0.20  155);
+    --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 83%);
+
+    /* Amber */
+    --color-orange:       oklch(73%  0.15  55);
+    --color-orange-dim:   color-mix(in oklch, var(--color-orange), transparent 85%);
 
     /* Links */
-    --color-link:         oklch(68%  0.20 155);
-    --color-link-visited: oklch(62%  0.15 155);
+    --color-link:         oklch(70%  0.20  155);
+    --color-link-visited: oklch(63%  0.14  155);
   }
 }
 
-/* ─── Typography tokens ──────────────────────────────────────────────────── */
+/* ─── Typography ──────────────────────────────────────────────────────────── */
 :root {
-  /* Display / title font: always Vollkorn regardless of user font setting */
   --ff-display: var(--font-vollkorn), Georgia, serif;
-  /* Body / UI font: user-switchable via settings */
-  --ff: var(--font-fira), system-ui, sans-serif;
+  --ff: var(--font-figtree), system-ui, sans-serif;
   --fs-base: 16px;
 }
 
-/* ─── Base ───────────────────────────────────────────────────────────────── */
+/* ─── Base ────────────────────────────────────────────────────────────────── */
 *,
 *::before,
 *::after {
@@ -79,18 +85,18 @@ a:visited {
   color: var(--color-link-visited);
 }
 
-/* ─── Search input ───────────────────────────────────────────────────────── */
+/* ─── Search input ────────────────────────────────────────────────────────── */
 .search-input {
   width: 100%;
-  padding: 13px 20px;
+  padding: 10px 16px;
   background: var(--color-surface);
-  border: 1.5px solid var(--color-border);
-  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
   font-family: var(--ff);
   font-size: var(--fs-base);
   color: var(--color-text);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .search-input::placeholder {
@@ -99,33 +105,50 @@ a:visited {
 
 .search-input:hover {
   border-color: var(--color-muted);
-  background: var(--color-bg);
 }
 
 .search-input:focus {
   border-color: var(--color-accent);
-  background: var(--color-bg);
   box-shadow: 0 0 0 3px var(--color-accent-dim);
 }
 
-/* Search input on results page — slightly compact */
+/* Home page — pill shape, open and generous */
+.search-input-home {
+  padding: 16px 26px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  box-shadow: 0 1px 6px oklch(0% 0 0 / 0.07), 0 0 0 1px var(--color-border);
+  border-color: transparent;
+}
+
+.search-input-home:hover {
+  box-shadow: 0 2px 10px oklch(0% 0 0 / 0.10), 0 0 0 1px var(--color-muted);
+  border-color: transparent;
+}
+
+.search-input-home:focus {
+  box-shadow: 0 0 0 3px var(--color-accent-dim), 0 1px 6px oklch(0% 0 0 / 0.07);
+  border-color: transparent;
+}
+
+/* Results page header — compact */
 .search-input-sm {
-  padding: 9px 16px;
+  padding: 8px 14px;
   font-size: calc(var(--fs-base) * 0.9375);
 }
 
-/* ─── Buttons ────────────────────────────────────────────────────────────── */
+/* ─── Buttons ─────────────────────────────────────────────────────────────── */
 .btn-primary {
-  padding: 10px 22px;
+  padding: 11px 24px;
   background: var(--color-accent);
-  color: oklch(98% 0.005 155);
-  border: 1.5px solid var(--color-accent);
-  border-radius: 6px;
+  color: oklch(97% 0.004 155);
+  border: none;
+  border-radius: 12px;
   font-family: var(--ff);
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease;
   white-space: nowrap;
   text-decoration: none;
   display: inline-flex;
@@ -134,21 +157,20 @@ a:visited {
 
 .btn-primary:hover {
   background: var(--color-accent-hover);
-  border-color: var(--color-accent-hover);
-  color: oklch(98% 0.005 155);
+  color: oklch(97% 0.004 155);
 }
 
 .btn-secondary {
   padding: 10px 22px;
-  background: transparent;
+  background: var(--color-surface);
   color: var(--color-text);
-  border: 1.5px solid var(--color-border);
-  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
   font-family: var(--ff);
   font-size: 0.9rem;
   font-weight: 400;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
   white-space: nowrap;
   text-decoration: none;
   display: inline-flex;
@@ -156,17 +178,17 @@ a:visited {
 }
 
 .btn-secondary:hover {
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  background: var(--color-border);
+  border-color: var(--color-border);
 }
 
-/* Ghost button — de-emphasized action (sign out, nav links) */
+/* Ghost button — sign out, nav */
 .btn-ghost {
   padding: 7px 10px;
   background: transparent;
   color: var(--color-muted);
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   font-family: var(--ff);
   font-size: 0.8125rem;
   font-weight: 400;
@@ -183,13 +205,13 @@ a:visited {
   background: var(--color-surface);
 }
 
-/* ─── Result card ────────────────────────────────────────────────────────── */
+/* ─── Result card ─────────────────────────────────────────────────────────── */
 .result-card {
   padding: 20px 0;
   max-width: 640px;
 }
 
-/* Social proof — top of card when present */
+/* Social proof — amber warmth above the title */
 .result-social {
   display: flex;
   align-items: center;
@@ -199,12 +221,12 @@ a:visited {
 
 .result-social-text {
   font-size: 0.8125rem;
-  color: var(--color-accent);
+  color: var(--color-orange);
   font-weight: 500;
 }
 
 .result-social-text a {
-  color: var(--color-accent);
+  color: var(--color-orange);
   text-decoration: none;
 }
 
@@ -212,7 +234,7 @@ a:visited {
   text-decoration: underline;
 }
 
-/* Title — Vollkorn serif, always */
+/* Title — Vollkorn serif */
 .result-title {
   font-family: var(--ff-display);
   font-size: calc(var(--fs-base) * 1.2);
@@ -267,11 +289,11 @@ a:visited {
 }
 
 .result-in-library {
-  color: var(--color-accent);
+  color: var(--color-orange);
   font-weight: 500;
 }
 
-/* ─── Scope tabs ─────────────────────────────────────────────────────────── */
+/* ─── Scope tabs ──────────────────────────────────────────────────────────── */
 .scope-tab {
   font-size: 0.875rem;
   color: var(--color-muted);
@@ -293,12 +315,12 @@ a:visited {
   font-weight: 500;
 }
 
-/* ─── Settings panel ─────────────────────────────────────────────────────── */
+/* ─── Settings panel ──────────────────────────────────────────────────────── */
 .settings-panel {
   background: var(--color-bg);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
-  box-shadow: 0 4px 24px oklch(0% 0 0 / 0.10), 0 1px 4px oklch(0% 0 0 / 0.06);
+  border-radius: 12px;
+  box-shadow: 0 4px 24px oklch(0% 0 0 / 0.08), 0 1px 4px oklch(0% 0 0 / 0.04);
   animation: panel-in 0.14s ease-out forwards;
 }
 
@@ -307,13 +329,13 @@ a:visited {
   to   { opacity: 1; transform: translateY(0)   scale(1); }
 }
 
-/* ─── Utilities ──────────────────────────────────────────────────────────── */
+/* ─── Utilities ───────────────────────────────────────────────────────────── */
 .divider {
   border: none;
   border-top: 1px solid var(--color-border);
 }
 
-/* ─── Reduced motion ─────────────────────────────────────────────────────── */
+/* ─── Reduced motion ──────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

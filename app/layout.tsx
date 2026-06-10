@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Vollkorn, Fira_Sans, Libre_Baskerville, Work_Sans } from 'next/font/google'
+import { Vollkorn, Figtree, Libre_Baskerville, Work_Sans } from 'next/font/google'
 import Script from 'next/script'
 import './globals.css'
 
@@ -9,10 +9,10 @@ const vollkorn = Vollkorn({
   variable: '--font-vollkorn',
   display: 'swap',
 })
-const firaSans = Fira_Sans({
+const figtree = Figtree({
   subsets: ['latin'],
   weight: ['400', '500', '600'],
-  variable: '--font-fira',
+  variable: '--font-figtree',
   display: 'swap',
 })
 const libreBaskerville = Libre_Baskerville({
@@ -35,13 +35,13 @@ export const metadata: Metadata = {
 }
 
 // Runs before first paint — prevents flash of wrong font/size
-const SETTINGS_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('semble-settings')||'{}');var ff={'fira':'var(--font-fira),system-ui,sans-serif','vollkorn':'var(--font-vollkorn),Georgia,serif','libre':'var(--font-libre),Georgia,serif','worksans':'var(--font-work),system-ui,sans-serif','system':'system-ui,-apple-system,sans-serif','courier':"'Courier New',Courier,monospace"};var fs={'sm':'14px','md':'16px','lg':'18px'};if(s.fontFamily&&ff[s.fontFamily])document.documentElement.style.setProperty('--ff',ff[s.fontFamily]);if(s.fontSize&&fs[s.fontSize])document.documentElement.style.setProperty('--fs-base',fs[s.fontSize]);}catch(e){}`
+const SETTINGS_SCRIPT = `try{var s=JSON.parse(localStorage.getItem('semble-settings')||'{}');var ff={'figtree':'var(--font-figtree),system-ui,sans-serif','vollkorn':'var(--font-vollkorn),Georgia,serif','libre':'var(--font-libre),Georgia,serif','worksans':'var(--font-work),system-ui,sans-serif','system':'system-ui,-apple-system,sans-serif','courier':"'Courier New',Courier,monospace"};var fs={'sm':'14px','md':'16px','lg':'18px'};if(s.fontFamily&&ff[s.fontFamily])document.documentElement.style.setProperty('--ff',ff[s.fontFamily]);if(s.fontSize&&fs[s.fontSize])document.documentElement.style.setProperty('--fs-base',fs[s.fontSize]);}catch(e){}`
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${vollkorn.variable} ${firaSans.variable} ${libreBaskerville.variable} ${workSans.variable}`}
+      className={`${vollkorn.variable} ${figtree.variable} ${libreBaskerville.variable} ${workSans.variable}`}
     >
       <body>
         <Script id="settings-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: SETTINGS_SCRIPT }} />

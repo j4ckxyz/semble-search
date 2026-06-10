@@ -3,17 +3,17 @@
 import { useState, useEffect } from 'react'
 
 type Settings = {
-  fontFamily: 'fira' | 'vollkorn' | 'libre' | 'worksans' | 'system' | 'courier'
+  fontFamily: 'figtree' | 'vollkorn' | 'libre' | 'worksans' | 'system' | 'courier'
   fontSize: 'sm' | 'md' | 'lg'
 }
 
 const FONT_OPTIONS: { value: Settings['fontFamily']; label: string; stack: string; specimen: string }[] = [
-  { value: 'fira',     label: 'Fira Sans',         stack: 'var(--font-fira), system-ui, sans-serif',       specimen: 'Aa' },
-  { value: 'vollkorn', label: 'Vollkorn',           stack: 'var(--font-vollkorn), Georgia, serif',          specimen: 'Aa' },
-  { value: 'libre',    label: 'Libre Baskerville',  stack: 'var(--font-libre), Georgia, serif',             specimen: 'Aa' },
-  { value: 'worksans', label: 'Work Sans',          stack: 'var(--font-work), system-ui, sans-serif',       specimen: 'Aa' },
-  { value: 'system',   label: 'System',             stack: 'system-ui, -apple-system, sans-serif',          specimen: 'Aa' },
-  { value: 'courier',  label: 'Courier',            stack: "'Courier New', Courier, monospace",             specimen: 'Aa' },
+  { value: 'figtree',  label: 'Figtree',            stack: 'var(--font-figtree), system-ui, sans-serif',    specimen: 'Aa' },
+  { value: 'vollkorn', label: 'Vollkorn',            stack: 'var(--font-vollkorn), Georgia, serif',          specimen: 'Aa' },
+  { value: 'libre',    label: 'Libre Baskerville',   stack: 'var(--font-libre), Georgia, serif',             specimen: 'Aa' },
+  { value: 'worksans', label: 'Work Sans',           stack: 'var(--font-work), system-ui, sans-serif',       specimen: 'Aa' },
+  { value: 'system',   label: 'System',              stack: 'system-ui, -apple-system, sans-serif',          specimen: 'Aa' },
+  { value: 'courier',  label: 'Courier',             stack: "'Courier New', Courier, monospace",             specimen: 'Aa' },
 ]
 
 const SIZE_OPTIONS: { value: Settings['fontSize']; label: string; px: string }[] = [
@@ -22,7 +22,7 @@ const SIZE_OPTIONS: { value: Settings['fontSize']; label: string; px: string }[]
   { value: 'lg', label: 'L', px: '18px' },
 ]
 
-const DEFAULT_SETTINGS: Settings = { fontFamily: 'fira', fontSize: 'md' }
+const DEFAULT_SETTINGS: Settings = { fontFamily: 'figtree', fontSize: 'md' }
 
 function applySettings(s: Settings) {
   const font = FONT_OPTIONS.find((f) => f.value === s.fontFamily)
@@ -68,7 +68,7 @@ export default function SettingsPanel() {
           {/* Panel */}
           <div className="settings-panel absolute right-0 top-10 z-50 w-56 p-4 flex flex-col gap-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium tracking-wide uppercase text-[var(--color-muted)]">
+              <span className="text-xs font-medium text-[var(--color-muted)]">
                 Appearance
               </span>
               <button
@@ -82,7 +82,7 @@ export default function SettingsPanel() {
 
             {/* Body font */}
             <div className="flex flex-col gap-1">
-              <span className="text-[11px] uppercase tracking-wide text-[var(--color-muted)] mb-1">
+              <span className="text-[11px] text-[var(--color-muted)] mb-1">
                 Body font
               </span>
               {FONT_OPTIONS.map((f) => {
@@ -121,7 +121,7 @@ export default function SettingsPanel() {
 
             {/* Size */}
             <div className="flex flex-col gap-2">
-              <span className="text-[11px] uppercase tracking-wide text-[var(--color-muted)]">
+              <span className="text-[11px] text-[var(--color-muted)]">
                 Size
               </span>
               <div className="flex gap-1.5">

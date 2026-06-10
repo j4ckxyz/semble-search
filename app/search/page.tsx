@@ -8,6 +8,8 @@ import SettingsPanel from '@/components/SettingsPanel'
 import Logo from '@/components/Logo'
 import { logoutAction } from '@/app/actions'
 
+export const runtime = 'edge'
+
 type Props = {
   searchParams: Promise<{ q?: string; scope?: string; page?: string }>
 }

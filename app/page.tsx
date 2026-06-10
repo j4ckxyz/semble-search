@@ -4,6 +4,8 @@ import HomeSearch from '@/components/HomeSearch'
 import SettingsPanel from '@/components/SettingsPanel'
 import { logoutAction } from '@/app/actions'
 
+export const runtime = 'edge'
+
 type Props = {
   searchParams: Promise<{ error?: string }>
 }

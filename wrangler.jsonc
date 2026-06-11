@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "semble-search",
+  "compatibility_date": "2025-03-01",
+  // nodejs_compat lets the Worker use Node built-ins (node:buffer, node:async_hooks, …);
+  // global_fetch_strictly_public is required by OpenNext so fetch() to the app's own
+  // origin goes over the public internet. Both are mandatory for Next.js on Workers.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "semble-search"
+    }
+  ]
+}

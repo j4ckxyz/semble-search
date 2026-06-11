@@ -7,8 +7,6 @@ import ThemeToggle from '@/components/ThemeToggle'
 import AccountChip from '@/components/AccountChip'
 import { getMyProfile } from '@/lib/account'
 
-export const runtime = 'edge'
-
 type Props = {
   searchParams: Promise<{ error?: string; q?: string; tab?: string }>
 }

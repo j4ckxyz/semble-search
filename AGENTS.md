@@ -4,7 +4,7 @@
 
 This is **Next.js 16.2.9** — it has breaking changes from earlier versions. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Key differences:
 
-- Next 16 renames `middleware.ts` → `proxy.ts`, BUT `proxy` is locked to the Node.js runtime. This app deploys to Cloudflare Pages (via `@cloudflare/next-on-pages`), which requires the Edge runtime on every non-static route — so the auth guard intentionally stays in `middleware.ts` exporting `middleware` (the legacy convention still compiles to Edge). Don't "modernise" it to `proxy.ts` without also switching off next-on-pages.
+- Deploys to Cloudflare **Workers** via the OpenNext adapter (`@opennextjs/cloudflare`) — config in `wrangler.jsonc` + `open-next.config.ts`. Pages run on the Node.js runtime (no `runtime = 'edge'` exports anywhere). The auth guard stays in `middleware.ts` exporting `middleware` (Edge) because OpenNext supports ONLY Edge middleware, and Next 16's `proxy` convention is Node-only. Don't rename it to `proxy.ts` (OpenNext build will fail) and don't add `runtime = 'edge'` to pages (OpenNext doesn't support edge routes).
 - Server Actions work as expected; Server Components cannot have event handlers
 
 ## What this project is
@@ -55,6 +55,8 @@ Google-style filter tabs (icon + label) replace the old scope ribbon: **All · I
 
 ```
 middleware.ts             auth guard, Edge runtime (matches /search, /profile/*, /collection/*, /link)
+wrangler.jsonc            Cloudflare Workers config (OpenNext) — nodejs_compat, assets binding
+open-next.config.ts       OpenNext Cloudflare adapter config
 app/
   actions.ts              login/logout/saveUrl/getMyCollections/createCollection (Server Actions)
   page.tsx                home — login or search; /?q=… deep-links to /search?q=…
@@ -112,6 +114,9 @@ components/
 ## Dev
 
 ```bash
-npm run dev   # starts on :3000 (or next available port)
-npm run build # type-check + production build
+npm run dev     # starts on :3000 (or next available port)
+npm run build   # type-check + production build
+npm test        # vitest unit tests
+npm run preview # build with OpenNext + run in the local Workers runtime
+npm run deploy  # build with OpenNext + deploy to Cloudflare Workers (needs `wrangler login`)
 ```

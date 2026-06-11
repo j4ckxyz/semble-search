@@ -19,8 +19,6 @@ import TabBar from '@/components/TabBar'
 import Pagination from '@/components/Pagination'
 import Logo from '@/components/Logo'
 
-export const runtime = 'edge'
-
 const IMAGE_LIMIT = 24
 
 type Props = {

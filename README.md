@@ -57,38 +57,45 @@ It's a standard Next.js App Router app, so Vercel works zero-config:
 
 That's it. (Or run `npx vercel` from the project root.)
 
-### Cloudflare Pages
+### Cloudflare Workers
 
-Every route runs on the **Edge runtime**, and the repo ships a `wrangler.toml` that sets
-the required `nodejs_compat` flag and compatibility date — so there's **nothing to
-configure in the dashboard**.
+This app deploys to Cloudflare **Workers** via the [OpenNext](https://opennext.js.org/cloudflare)
+adapter — the actively-maintained successor to `next-on-pages`. All the config
+(`wrangler.jsonc`, `open-next.config.ts`, the `nodejs_compat` flag) is committed, so
+there's nothing to set up by hand.
 
-1. Push this repo to GitHub.
-2. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**, and
-   select the repo.
-3. Set the build configuration:
-
-   | Setting | Value |
-   | --- | --- |
-   | Framework preset | Next.js |
-   | Build command | `npx @cloudflare/next-on-pages@1` |
-   | Build output directory | `.vercel/output/static` |
-
-4. Deploy. (Compatibility settings come from the committed `wrangler.toml` — no manual
-   flag step needed. If you cloned an older copy, the equivalent dashboard setting is
-   **Settings → Runtime → Compatibility flags → `nodejs_compat`** on both Production and
-   Preview.)
-
-> The auth guard intentionally lives in `middleware.ts` (Edge), not Next 16's `proxy.ts`
-> (which is locked to the Node.js runtime and can't run on Cloudflare's edge). See the
-> note at the top of `middleware.ts`.
-
-To build and preview the Cloudflare output locally:
+**Deploy from your machine** (quickest):
 
 ```bash
-npx @cloudflare/next-on-pages@1
-npx wrangler pages dev .vercel/output/static
+npx wrangler login        # one-time, authorises the CLI with your account
+npm run deploy            # builds with OpenNext and deploys the Worker
 ```
+
+That publishes to `https://semble-search.<your-subdomain>.workers.dev`. Add a custom
+domain any time under **Workers & Pages → your Worker → Settings → Domains & Routes**.
+
+**Or deploy on git push** (CI/CD): in the dashboard go to **Workers & Pages → Create →
+Workers → Connect to Git**, select the repo, and set:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npx opennextjs-cloudflare build` |
+| Deploy command | `npx wrangler deploy` |
+
+> **Migrating from a Pages deployment?** Workers is a separate project from Pages — your
+> old `*.pages.dev` site won't update from this repo anymore. Delete or disconnect the old
+> Pages project so it stops serving stale content.
+
+**Build and preview the Worker locally:**
+
+```bash
+npm run preview           # builds with OpenNext, runs it in the Workers runtime
+```
+
+> The auth guard lives in `middleware.ts` (Edge runtime), not Next 16's `proxy.ts`.
+> OpenNext only supports Edge middleware, so this one file stays on the legacy convention
+> — see the note at the top of `middleware.ts`. Everything else runs on the Node.js
+> runtime, so no `runtime = 'edge'` exports are needed.
 
 ### Anywhere else
 
@@ -101,7 +108,7 @@ the standard Next.js way. The only runtime requirement is outbound HTTPS to
 - **Auth** — your API key is validated via `client.feeds.followingFeed()` on login, then
   stored as an HttpOnly, `SameSite=Lax`, Secure-in-production cookie (`semble_key`, 30-day
   expiry). No handle, DID, or key is ever persisted server-side or exposed to client JS.
-  A lightweight guard (`proxy.ts`) redirects unauthenticated requests away from app pages.
+  A lightweight guard (`middleware.ts`) redirects unauthenticated requests away from app pages.
 - **Search** — `lib/search.ts` runs semantic (vector) search, then enriches each result
   with who saved it and surfaces follows first. The results page paints the header
   instantly and streams the result list and each result's social proof in their own
@@ -111,8 +118,9 @@ the standard Next.js way. The only runtime requirement is outbound HTTPS to
 
 ## Stack
 
-- [Next.js 16](https://nextjs.org) (App Router, Edge runtime) · TypeScript · Tailwind CSS v4
+- [Next.js 16](https://nextjs.org) (App Router) · TypeScript · Tailwind CSS v4
 - [`@semble.so/api`](https://www.npmjs.com/package/@semble.so/api) — typed ts-rest client
+- Deploys on Vercel, or Cloudflare Workers via [OpenNext](https://opennext.js.org/cloudflare)
 - Vollkorn (display) + Fira Sans (body), with user-switchable body fonts
 - No database, no analytics, no third-party state
 

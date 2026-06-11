@@ -6,8 +6,6 @@ import SiteHeader from '@/components/SiteHeader'
 import ResultCard from '@/components/ResultCard'
 import CollectionGrid from '@/components/CollectionGrid'
 
-export const runtime = 'edge'
-
 type Props = { params: Promise<{ handle: string }> }
 
 export default async function ProfilePage({ params }: Props) {

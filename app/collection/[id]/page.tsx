@@ -7,8 +7,6 @@ import SiteHeader from '@/components/SiteHeader'
 import ResultCard from '@/components/ResultCard'
 import Pagination from '@/components/Pagination'
 
-export const runtime = 'edge'
-
 type Props = {
   params: Promise<{ id: string }>
   searchParams: Promise<{ page?: string }>

@@ -7,8 +7,6 @@ import SiteHeader from '@/components/SiteHeader'
 import CollectionGrid from '@/components/CollectionGrid'
 import SaveButton from '@/components/SaveButton'
 
-export const runtime = 'edge'
-
 type Props = { searchParams: Promise<{ url?: string }> }
 
 function domain(url: string) {

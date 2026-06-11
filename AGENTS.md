@@ -25,40 +25,77 @@ const client = createSembleClient({ apiKey })
 Base URL: `https://api.semble.so/xrpc`
 
 Key methods:
-- `client.search.semantic({ query: { query, limit, page } })` — vector search
+- `client.search.semantic({ query: { query, limit, page, urlType } })` — vector search. `identifier` scopes to ONE user's library (not the follow graph), so it can't power "My Network".
 - `client.cards.librariesForUrl({ query: { url, limit: 20 } })` — who saved a URL; response includes `user.isFollowing: boolean` computed server-side
+- `client.cards.addUrlToLibrary({ body: { url, collectionIds? } })` — save a URL (+ optionally into collections) → `saveUrlAction`
+- `client.collections.myCollections(...)` / `createCollection({ body: { name } })` — Save menu collection list + create → `getMyCollectionsAction` / `createCollectionAction`
+- `client.users.myProfile({ query: { includeStats: true } })` — current account → `lib/account.ts` / AccountChip
+- `client.users.userProfile({ query: { identifier, includeStats } })` — public profile → `lib/profile.ts`
+- `client.collections.collectionsByUser` / `cards.cardsByUser` — a user's collections + saved cards → profile page
+- `client.collections.collectionById({ query: { collectionId } })` — collection + its `urlCards` → `lib/collection.ts`
+- `client.cards.librariesForUrl` / `collections.collectionsForUrl` / `cards.urlMetadata` — who saved a URL + collections containing it → `lib/link.ts`
 - `client.feeds.followingFeed({ query: { limit: 1 } })` — used to validate API key on login
-- `client.graph.followingUsers()` — not used (follow status is on `librariesForUrl`)
+
+Saved-card endpoints (cardsByUser, collectionById `urlCards`) return a `cardContent`-shaped card; normalise with `cardToResult()` to reuse `ResultCard`.
 
 ## Search logic (`lib/search.ts`)
 
-1. Semantic search → top 10 results
-2. `Promise.all` → `librariesForUrl` for each result in parallel
-3. Filter savers where `isFollowing === true` → `followedSavers[]`
-4. `scope=following`: keep only results with ≥1 followed saver (fallback to all if <3)
-5. `scope=all`: sort follow-saved results first
+Global semantic search across all of Semble (the old "My Network" follow-graph scope was removed — there's no native endpoint for it and it wasn't useful). Pure helpers (`toFollowedSavers`, `assembleResult`, `sortNetworkFirst`) are exported and unit-tested in `search.test.ts` (run `npm test`). `performSearch(client, opts)` takes a client (structural `SearchClient` interface) so tests can mock it.
+
+- Semantic search (10/page, capped at `MAX_PAGES`=20) → enrich each result via `librariesForUrl` → sort results saved by people you follow first. Social proof (`followedSavers`) is still shown per result.
+- `opts`: `{ query, page?, urlType?, limit?, enrich?, sortBy? }`. `urlType` + `limit` forwarded. `enrich: false` skips `librariesForUrl` (Images grid, and the main list now streams social proof separately via `<SocialProof>` in Suspense).
+- **Sorting:** semantic (vector) search IGNORES `sortBy`. So `sortBy: 'libraryCount' | 'createdAt'` routes to the full-text `cards.searchCards` endpoint (which honours `sortBy`/`sortOrder` server-side); `sortBy: 'relevance'` (default) uses `search.semantic`. Both return the same `urls` shape, so the rest of the pipeline is identical.
+- **Performance:** the search page renders the header/tabs instantly, streams the result list in a `<Suspense>`, and streams each result's social proof in its own `<Suspense>` — so first paint waits on one search call, not 1 + N enrichment calls.
+
+## Tabs (`lib/tabs.ts` + `components/TabBar.tsx`)
+
+Google-style filter tabs (icon + label) replace the old scope ribbon: **All · Images · Articles · Videos · Research · Books · Social · Software**. Selected via `?tab=` param; `resolveTab()` maps a key → `{ urlType, view }`. Most tabs set a `urlType`; **Images** uses `view: 'images'` → fetches a bigger pool (24, no enrichment) and renders `ImageGrid` (results with `metadata.imageUrl`).
 
 ## File map
 
 ```
-proxy.ts                  auth guard (redirects /search → / if no cookie)
+proxy.ts                  auth guard (matches /search, /profile/*, /collection/*, /link)
 app/
-  actions.ts              loginAction, logoutAction (Server Actions)
-  page.tsx                home — logo + search bar or login form
-  search/page.tsx         results — sticky header, scope tabs, result list
-  globals.css             full design token system (OKLCH, dark mode, component classes)
-  layout.tsx              Google Fonts load + beforeInteractive settings script
+  actions.ts              login/logout/saveUrl/getMyCollections/createCollection (Server Actions)
+  page.tsx                home — login or search; /?q=… deep-links to /search?q=…
+  search/page.tsx         results — sticky header, filter tabs, list OR image grid
+  search/loading.tsx      skeleton shown while the server fetches results
+  profile/[handle]/page.tsx   public profile: identity, collections, recent saves
+  collection/[id]/page.tsx    a collection's cards (paginated)
+  link/page.tsx           ?url=… link detail: who saved it + collections containing it
+  globals.css             full design token system (OKLCH, manual+system dark mode)
+  layout.tsx              Google Fonts load + beforeInteractive theme/settings script
 lib/
   semble.ts               getSembleClient(apiKey) factory
-  search.ts               performSearch() — enrichment + follow filtering
+  search.ts               performSearch() + pure helpers + cardToResult()
+  search.test.ts          vitest unit tests for search logic
+  account.ts              getMyProfile(apiKey) → current account + stats
+  profile.ts              getProfilePage() → profile + collections + recent cards
+  collection.ts           getCollectionPage() → collection + cards
+  link.ts                 getLinkPage() → metadata + savers + collections
+  tabs.ts                 tab config (key → urlType / view) + resolveTab()
 components/
   Logo.tsx                SVG logo, sm/lg sizes
-  HomeSearch.tsx          search form on home page (client component)
-  SearchBar.tsx           compact search input in header
+  HomeSearch.tsx          search form on home page
+  SearchBar.tsx           compact search input in header (preserves active tab)
+  SiteHeader.tsx          shared top bar for profile/collection/link pages
   LoginForm.tsx           API key input
-  ResultCard.tsx          result with social proof, title, description, meta
+  ResultCard.tsx          result w/ social proof (→profiles), meta (→/link), Save
+  SaveButton.tsx          save menu: library / existing collection / new collection
+  AccountChip.tsx         account avatar/handle + menu (profile, Semble, sign out)
+  CollectionGrid.tsx      grid of collection cards (→/collection/[id])
+  Pagination.tsx          shared numbered pagination (search + collection)
+  TabBar.tsx              Google-style filter tabs with SVG icons
+  ImageGrid.tsx           Images-tab grid of result thumbnails
+  ThemeToggle.tsx         manual light/dark switch (useSyncExternalStore)
   SettingsPanel.tsx       font/size picker, persists to localStorage
 ```
+
+## URL schema (shareable / Google-style)
+
+- `/search?q=<query>&tab=<all|images|articles|videos|research|books|social|software>&page=<n>` — `q` is canonical; all params are deep-linkable for authenticated users.
+- `/?q=<query>` redirects to `/search?q=…` (carries `tab`).
+- `/profile/<handle>` · `/collection/<id>` · `/link?url=<encoded-url>`.
 
 ## Design conventions
 
@@ -68,8 +105,8 @@ components/
 - **Surfaces**: warm off-white `oklch(98.5% 0.006 75)` light / `oklch(15% 0.015 255)` dark.
 - Colors always use CSS custom properties from `globals.css`. No hardcoded Tailwind grays.
 - Social proof (`followedSavers`) is shown **above** the result title, not below it.
-- Scope toggle uses underline tabs (`.scope-tab` / `.scope-tab-active`), not pills.
-- Inputs use `.search-input` (rectangular, 6px radius). No pill shapes.
+- Filter tabs use icon + label with an underline active state (`.search-tab` / `.search-tab-active`), Google-style.
+- Inputs use `.search-input` (rounded). Buttons/chips are pill-shaped (user steered the redesign toward a rounded, friendly, Google-ish feel — superseding the original "no pills" rule).
 - Buttons: `.btn-primary` (solid accent), `.btn-secondary` (ghost border), `.btn-ghost` (text-only, for sign-out).
 
 ## Dev

@@ -22,13 +22,14 @@ export default function LoginForm({ error }: { error?: string }) {
           name="apiKey"
           type="password"
           placeholder="Paste your API key"
+          aria-label="Semble API key"
           autoFocus
           autoComplete="off"
           required
           className="search-input"
         />
         {error && (
-          <p className="text-sm text-center" style={{ color: 'oklch(50% 0.18 25)' }}>
+          <p className="text-sm text-center" style={{ color: 'var(--color-danger)' }}>
             {errorMessages[error] ?? 'Something went wrong.'}
           </p>
         )}

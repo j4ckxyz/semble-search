@@ -9,52 +9,99 @@
 
   /* Text */
   --color-text:    oklch(17%   0.016  55);
-  --color-muted:   oklch(54%   0.018  60);
+  /* Muted: deepened to clear WCAG AA (≥4.5:1) on both bg and surface while staying
+     soft. Carries a touch more warmth (chroma) to compensate for the lower lightness. */
+  --color-muted:   oklch(47%   0.022  60);
 
-  /* Forest green — primary accent */
-  --color-accent:       oklch(34%  0.14  155);
-  --color-accent-hover: oklch(29%  0.15  155);
-  --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 90%);
+  /* Forest green — two roles:
+     --color-accent        = solid FILL behind light text (buttons)
+     --color-accent-strong = green TEXT/state on the page surface (tabs, active page) */
+  --color-accent:        oklch(34%  0.14  155);
+  --color-accent-hover:  oklch(29%  0.15  155);
+  --color-accent-strong: oklch(34%  0.14  155);
+  --color-accent-dim:    color-mix(in oklch, var(--color-accent), transparent 90%);
 
-  /* Amber — warmth, social highlights */
-  --color-orange:       oklch(62%  0.16  50);
+  /* Amber — warmth, social highlights. Used only as TEXT (social proof, "in library"),
+     so it's deepened to a rich burnt-amber that clears WCAG AA (≥4.5:1) on cream while
+     keeping the warm social signal distinct from the green accent. */
+  --color-orange:       oklch(47%  0.13  50);
   --color-orange-dim:   color-mix(in oklch, var(--color-orange), transparent 88%);
 
   /* Links */
   --color-link:         oklch(34%  0.14  155);
   --color-link-visited: oklch(32%  0.10  155);
+
+  /* Danger — login errors */
+  --color-danger:       oklch(52%  0.20  25);
+
+  /* Shadow — dark green tint, never pure black */
+  --color-shadow:       oklch(25%  0.03  155 / 0.10);
+  --color-shadow-soft:  oklch(25%  0.03  155 / 0.05);
 }
 
+/* Dark token values — shared by the manual toggle and the no-JS fallback below.
+   Kept muted and slightly grey-green per the design direction, but tuned so every
+   green that carries text or state meaning clears WCAG AA (4.5:1) on the dark surface. */
+[data-theme="dark"] {
+  --color-bg:      oklch(22%  0.005  155);
+  --color-surface: oklch(27%  0.007  155);
+  --color-border:  oklch(36%  0.009  155);
+
+  --color-text:    oklch(92%  0.005  80);
+  --color-muted:   oklch(68%  0.010  100);
+
+  /* fill stays deep enough for light button text; strong is light enough to read on bg */
+  --color-accent:        oklch(50%  0.10  155);
+  --color-accent-hover:  oklch(46%  0.11  155);
+  --color-accent-strong: oklch(72%  0.11  155);
+  --color-accent-dim:    color-mix(in oklch, var(--color-accent-strong), transparent 84%);
+
+  --color-orange:       oklch(72%  0.12  55);
+  --color-orange-dim:   color-mix(in oklch, var(--color-orange), transparent 85%);
+
+  --color-link:         oklch(70%  0.10  155);
+  --color-link-visited: oklch(63%  0.06  155);
+
+  --color-danger:       oklch(72%  0.15  25);
+
+  --color-shadow:       oklch(0%  0  0 / 0.35);
+  --color-shadow-soft:  oklch(0%  0  0 / 0.20);
+}
+
+/* No-JS / pre-hydration fallback: honour the OS preference when no explicit choice
+   has been stored. The inline script always sets data-theme when JS runs, so this
+   block only takes effect for users with JS disabled. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    /* Surfaces — warm forest floor, not cold terminal */
-    --color-bg:      oklch(13%  0.010  110);
-    --color-surface: oklch(17%  0.013  110);
-    --color-border:  oklch(26%  0.018  110);
+  :root:not([data-theme]) {
+    --color-bg:      oklch(22%  0.005  155);
+    --color-surface: oklch(27%  0.007  155);
+    --color-border:  oklch(36%  0.009  155);
 
-    /* Text */
-    --color-text:    oklch(94%  0.006  80);
-    --color-muted:   oklch(62%  0.012  80);
+    --color-text:    oklch(92%  0.005  80);
+    --color-muted:   oklch(68%  0.010  100);
 
-    /* Accent */
-    --color-accent:       oklch(70%  0.20  155);
-    --color-accent-hover: oklch(75%  0.20  155);
-    --color-accent-dim:   color-mix(in oklch, var(--color-accent), transparent 83%);
+    --color-accent:        oklch(50%  0.10  155);
+    --color-accent-hover:  oklch(46%  0.11  155);
+    --color-accent-strong: oklch(72%  0.11  155);
+    --color-accent-dim:    color-mix(in oklch, var(--color-accent-strong), transparent 84%);
 
-    /* Amber */
-    --color-orange:       oklch(73%  0.15  55);
+    --color-orange:       oklch(72%  0.12  55);
     --color-orange-dim:   color-mix(in oklch, var(--color-orange), transparent 85%);
 
-    /* Links */
-    --color-link:         oklch(70%  0.20  155);
-    --color-link-visited: oklch(63%  0.14  155);
+    --color-link:         oklch(70%  0.10  155);
+    --color-link-visited: oklch(63%  0.06  155);
+
+    --color-danger:       oklch(72%  0.15  25);
+
+    --color-shadow:       oklch(0%  0  0 / 0.35);
+    --color-shadow-soft:  oklch(0%  0  0 / 0.20);
   }
 }
 
 /* ─── Typography ──────────────────────────────────────────────────────────── */
 :root {
   --ff-display: var(--font-vollkorn), Georgia, serif;
-  --ff: var(--font-figtree), system-ui, sans-serif;
+  --ff: var(--font-fira), system-ui, sans-serif;
   --fs-base: 16px;
 }
 
@@ -65,9 +112,9 @@
   box-sizing: border-box;
 }
 
-html {
-  color-scheme: light dark;
-}
+html { color-scheme: light dark; }
+[data-theme="light"] { color-scheme: light; }
+[data-theme="dark"]  { color-scheme: dark; }
 
 body {
   font-family: var(--ff);
@@ -91,7 +138,7 @@ a:visited {
   padding: 10px 16px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 14px;
   font-family: var(--ff);
   font-size: var(--fs-base);
   color: var(--color-text);
@@ -117,17 +164,17 @@ a:visited {
   padding: 16px 26px;
   border-radius: 999px;
   background: var(--color-bg);
-  box-shadow: 0 1px 6px oklch(0% 0 0 / 0.07), 0 0 0 1px var(--color-border);
+  box-shadow: 0 1px 6px var(--color-shadow), 0 0 0 1px var(--color-border);
   border-color: transparent;
 }
 
 .search-input-home:hover {
-  box-shadow: 0 2px 10px oklch(0% 0 0 / 0.10), 0 0 0 1px var(--color-muted);
+  box-shadow: 0 2px 10px var(--color-shadow), 0 0 0 1px var(--color-muted);
   border-color: transparent;
 }
 
 .search-input-home:focus {
-  box-shadow: 0 0 0 3px var(--color-accent-dim), 0 1px 6px oklch(0% 0 0 / 0.07);
+  box-shadow: 0 0 0 3px var(--color-accent-dim), 0 1px 6px var(--color-shadow);
   border-color: transparent;
 }
 
@@ -143,7 +190,7 @@ a:visited {
   background: var(--color-accent);
   color: oklch(97% 0.004 155);
   border: none;
-  border-radius: 12px;
+  border-radius: 999px;
   font-family: var(--ff);
   font-size: 0.9rem;
   font-weight: 500;
@@ -165,7 +212,7 @@ a:visited {
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 999px;
   font-family: var(--ff);
   font-size: 0.9rem;
   font-weight: 400;
@@ -188,7 +235,7 @@ a:visited {
   background: transparent;
   color: var(--color-muted);
   border: none;
-  border-radius: 8px;
+  border-radius: 999px;
   font-family: var(--ff);
   font-size: 0.8125rem;
   font-weight: 400;
@@ -293,34 +340,12 @@ a:visited {
   font-weight: 500;
 }
 
-/* ─── Scope tabs ──────────────────────────────────────────────────────────── */
-.scope-tab {
-  font-size: 0.875rem;
-  color: var(--color-muted);
-  text-decoration: none;
-  padding-bottom: 10px;
-  border-bottom: 2px solid transparent;
-  transition: color 0.12s ease, border-color 0.12s ease;
-  white-space: nowrap;
-  font-family: var(--ff);
-}
-
-.scope-tab:hover {
-  color: var(--color-text);
-}
-
-.scope-tab-active {
-  color: var(--color-accent);
-  border-bottom-color: var(--color-accent);
-  font-weight: 500;
-}
-
 /* ─── Settings panel ──────────────────────────────────────────────────────── */
 .settings-panel {
   background: var(--color-bg);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  box-shadow: 0 4px 24px oklch(0% 0 0 / 0.08), 0 1px 4px oklch(0% 0 0 / 0.04);
+  border-radius: 20px;
+  box-shadow: 0 4px 24px var(--color-shadow), 0 1px 4px var(--color-shadow-soft);
   animation: panel-in 0.14s ease-out forwards;
 }
 
@@ -329,10 +354,421 @@ a:visited {
   to   { opacity: 1; transform: translateY(0)   scale(1); }
 }
 
+/* ─── Skeleton shimmer ────────────────────────────────────────────────────── */
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface)    0%,
+    var(--color-border)    50%,
+    var(--color-surface)  100%
+  );
+  background-size: 300% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%   { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* ─── Pagination ──────────────────────────────────────────────────────────── */
+.page-num {
+  min-width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-family: var(--ff);
+  color: var(--color-muted);
+  text-decoration: none;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.page-num:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.page-num-active {
+  background: var(--color-accent-dim);
+  color: var(--color-accent-strong);
+  font-weight: 600;
+  pointer-events: none;
+}
+
+/* ─── Account chip ────────────────────────────────────────────────────────── */
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--ff);
+  font-size: 0.8125rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+  white-space: nowrap;
+}
+
+.account-chip:hover {
+  background: var(--color-surface);
+  border-color: var(--color-muted);
+}
+
+/* Rounded-square crop — fits boxy avatar art better than a hard circle */
+.account-avatar {
+  display: block;
+  border-radius: 8px;
+  background: var(--color-surface);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.account-stat {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.account-stat strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Aligned dropdown menu rows (View profile / Sign out share this) */
+.menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--ff);
+  font-size: 0.875rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.menu-item:hover {
+  background: var(--color-surface);
+}
+
+/* ─── Search tabs (Google-style: icon + label, underline active) ──────────── */
+.search-tab,
+.search-tab:visited {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 2px;
+  font-size: 0.8125rem;
+  font-family: var(--ff);
+  color: var(--color-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.search-tab:hover {
+  color: var(--color-text);
+}
+
+.search-tab-active,
+.search-tab-active:visited {
+  color: var(--color-accent-strong);
+  border-bottom-color: var(--color-accent-strong);
+  font-weight: 500;
+}
+
+/* ─── Image grid (Images tab) ─────────────────────────────────────────────── */
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 16px;
+}
+
+.image-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.image-cell img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  transition: border-color 0.12s ease;
+}
+
+.image-cell:hover img {
+  border-color: var(--color-muted);
+}
+
+.image-cell-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.image-cell-title {
+  font-size: 0.8125rem;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.image-cell-domain {
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─── Save-to-library action ──────────────────────────────────────────────── */
+.result-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+  font-family: var(--ff);
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.result-save:hover:not(:disabled) {
+  color: var(--color-accent-strong);
+  border-color: var(--color-accent-strong);
+  background: var(--color-accent-dim);
+}
+
+.result-save:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.result-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--color-accent-strong);
+  font-weight: 500;
+}
+
+/* ─── Sort control ────────────────────────────────────────────────────────── */
+.sort-link {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  text-decoration: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.sort-link:visited { color: var(--color-muted); }
+.sort-link:hover { color: var(--color-text); background: var(--color-surface); }
+.sort-link-active {
+  color: var(--color-accent-strong);
+  background: var(--color-accent-dim);
+  font-weight: 500;
+}
+
+/* ─── Result meta link (→ who saved) ──────────────────────────────────────── */
+.result-meta-link {
+  color: var(--color-muted);
+  text-decoration: none;
+}
+.result-meta-link:visited {
+  color: var(--color-muted);
+}
+.result-meta-link:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ─── Profile / collection / link pages ───────────────────────────────────── */
+.section-title {
+  font-family: var(--ff-display);
+  font-size: 1.15rem;
+  color: var(--color-text);
+  margin-bottom: 14px;
+}
+
+.profile-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--color-accent-strong);
+  background: var(--color-accent-dim);
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.collection-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+.collection-card:hover {
+  border-color: var(--color-muted);
+}
+.collection-card-name,
+.collection-card-name:visited {
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  color: var(--color-text);
+  text-decoration: none;
+}
+.collection-card-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.collection-card-desc {
+  font-size: 0.8125rem;
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.collection-card-meta {
+  font-size: 0.6875rem;
+  color: var(--color-muted);
+  margin-top: 2px;
+}
+.collection-card-author,
+.collection-card-author:visited {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-accent-strong);
+  text-decoration: none;
+}
+.collection-card-author:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.saver-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: background 0.12s ease;
+}
+.saver-row:hover {
+  background: var(--color-surface);
+}
+.saver-name {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.saver-handle {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-hero-img {
+  width: 120px;
+  height: 84px;
+  max-width: 120px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
 /* ─── Utilities ───────────────────────────────────────────────────────────── */
 .divider {
   border: none;
   border-top: 1px solid var(--color-border);
+}
+
+/* ─── Touch / coarse-pointer adaptation ───────────────────────────────────────
+   Designed desk-first (dense, calm). On touch devices we keep the same visual
+   language but grow hit areas toward ~44px so controls are comfortable to tap —
+   without bloating the pointer/desktop layout. Inline text links (social proof,
+   breadcrumb) are deliberately left alone per the WCAG 2.5.8 inline-text exception. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (pointer: coarse) {
+  /* Lift the compact header input to 16px so iOS Safari doesn't auto-zoom on focus */
+  .search-input-sm { font-size: 16px; }
+
+  /* Save control — was ~27px tall */
+  .result-save  { padding: 9px 16px; font-size: 0.8125rem; }
+  .result-saved { padding: 9px 4px;  font-size: 0.8125rem; }
+
+  /* Sort chips */
+  .sort-link { padding: 9px 14px; font-size: 0.8125rem; }
+
+  /* Pagination circles */
+  .page-num { min-width: 44px; height: 44px; font-size: 0.9375rem; }
+
+  /* Account chip */
+  .account-chip { height: 44px; padding: 0 14px 0 5px; }
+
+  /* Dropdown / menu rows */
+  .menu-item { padding: 11px 12px; }
+
+  /* Persistent icon buttons (theme toggle, settings gear) */
+  .icon-btn { min-width: 44px; min-height: 44px; }
+
+  /* More separation between tappable items in the result meta row */
+  .result-meta { gap: 14px; }
 }
 
 /* ─── Reduced motion ──────────────────────────────────────────────────────── */

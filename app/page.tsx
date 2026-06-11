@@ -1,33 +1,42 @@
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 import LoginForm from '@/components/LoginForm'
 import HomeSearch from '@/components/HomeSearch'
 import SettingsPanel from '@/components/SettingsPanel'
-import { logoutAction } from '@/app/actions'
+import ThemeToggle from '@/components/ThemeToggle'
+import AccountChip from '@/components/AccountChip'
+import { getMyProfile } from '@/lib/account'
 
 export const runtime = 'edge'
 
 type Props = {
-  searchParams: Promise<{ error?: string }>
+  searchParams: Promise<{ error?: string; q?: string; tab?: string }>
 }
 
 export default async function HomePage({ searchParams }: Props) {
   const [cookieStore, params] = await Promise.all([cookies(), searchParams])
-  const isLoggedIn = !!cookieStore.get('semble_key')?.value
+  const apiKey = cookieStore.get('semble_key')?.value
+
+  // Google-style deep link: /?q=foo → /search?q=foo (shareable, bookmarkable).
+  const q = params.q?.trim()
+  if (apiKey && q) {
+    const sp = new URLSearchParams({ q })
+    if (params.tab) sp.set('tab', params.tab)
+    redirect(`/search?${sp.toString()}`)
+  }
+
+  const isLoggedIn = !!apiKey
+  const profile = apiKey ? await getMyProfile(apiKey) : null
 
   return (
     <div className="min-h-screen flex flex-col">
       {/* Top-right nav — always visible, never overlaps content */}
       <nav className="flex justify-end items-center px-5 pt-4 pb-2 gap-1 shrink-0">
-        {isLoggedIn && (
-          <form action={logoutAction}>
-            <button type="submit" className="btn-ghost">
-              Sign out
-            </button>
-          </form>
-        )}
+        <ThemeToggle />
         <div className="relative">
           <SettingsPanel />
         </div>
+        {profile && <AccountChip profile={profile} />}
       </nav>
 
       {/* Centered main content — pb offsets it above true vertical center */}

@@ -1,13 +1,14 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 type Settings = {
-  fontFamily: 'figtree' | 'vollkorn' | 'libre' | 'worksans' | 'system' | 'courier'
+  fontFamily: 'fira' | 'figtree' | 'vollkorn' | 'libre' | 'worksans' | 'system' | 'courier'
   fontSize: 'sm' | 'md' | 'lg'
 }
 
 const FONT_OPTIONS: { value: Settings['fontFamily']; label: string; stack: string; specimen: string }[] = [
+  { value: 'fira',     label: 'Fira Sans',           stack: 'var(--font-fira), system-ui, sans-serif',       specimen: 'Aa' },
   { value: 'figtree',  label: 'Figtree',            stack: 'var(--font-figtree), system-ui, sans-serif',    specimen: 'Aa' },
   { value: 'vollkorn', label: 'Vollkorn',            stack: 'var(--font-vollkorn), Georgia, serif',          specimen: 'Aa' },
   { value: 'libre',    label: 'Libre Baskerville',   stack: 'var(--font-libre), Georgia, serif',             specimen: 'Aa' },
@@ -22,7 +23,7 @@ const SIZE_OPTIONS: { value: Settings['fontSize']; label: string; px: string }[]
   { value: 'lg', label: 'L', px: '18px' },
 ]
 
-const DEFAULT_SETTINGS: Settings = { fontFamily: 'figtree', fontSize: 'md' }
+const DEFAULT_SETTINGS: Settings = { fontFamily: 'fira', fontSize: 'md' }
 
 function applySettings(s: Settings) {
   const font = FONT_OPTIONS.find((f) => f.value === s.fontFamily)
@@ -32,16 +33,20 @@ function applySettings(s: Settings) {
   localStorage.setItem('semble-settings', JSON.stringify(s))
 }
 
+function readSettings(): Settings {
+  if (typeof window === 'undefined') return DEFAULT_SETTINGS
+  try {
+    return { ...DEFAULT_SETTINGS, ...JSON.parse(localStorage.getItem('semble-settings') || '{}') }
+  } catch {
+    return DEFAULT_SETTINGS
+  }
+}
+
 export default function SettingsPanel() {
   const [open, setOpen] = useState(false)
-  const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS)
-
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('semble-settings') || '{}')
-      setSettings({ ...DEFAULT_SETTINGS, ...stored })
-    } catch {}
-  }, [])
+  // Panel content is hidden until opened, so reading settings lazily on the client
+  // can't cause a hydration mismatch — and avoids a setState-in-effect.
+  const [settings, setSettings] = useState<Settings>(readSettings)
 
   function update(patch: Partial<Settings>) {
     const next = { ...settings, ...patch }
@@ -55,7 +60,7 @@ export default function SettingsPanel() {
         onClick={() => setOpen((o) => !o)}
         aria-label="Appearance settings"
         aria-expanded={open}
-        className="p-2 rounded-md text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] transition-colors"
+        className="icon-btn p-2 rounded-md text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] transition-colors"
       >
         <GearIcon />
       </button>
@@ -94,7 +99,7 @@ export default function SettingsPanel() {
                     className="flex items-center gap-2.5 w-full px-2.5 py-2 rounded-md text-left transition-colors"
                     style={{
                       background: active ? 'var(--color-accent-dim)' : 'transparent',
-                      color: active ? 'var(--color-accent)' : 'var(--color-text)',
+                      color: active ? 'var(--color-accent-strong)' : 'var(--color-text)',
                     }}
                   >
                     <span
@@ -134,8 +139,8 @@ export default function SettingsPanel() {
                       className="flex-1 py-2.5 rounded-md text-sm font-medium transition-colors border"
                       style={{
                         background: active ? 'var(--color-accent-dim)' : 'transparent',
-                        color: active ? 'var(--color-accent)' : 'var(--color-muted)',
-                        borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
+                        color: active ? 'var(--color-accent-strong)' : 'var(--color-muted)',
+                        borderColor: active ? 'var(--color-accent-strong)' : 'var(--color-border)',
                       }}
                     >
                       {sz.label}

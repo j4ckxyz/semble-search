@@ -4,7 +4,7 @@
 
 This is **Next.js 16.2.9** — it has breaking changes from earlier versions. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Key differences:
 
-- Auth guard lives in `proxy.ts` (not `middleware.ts`), exporting `proxy` (not `middleware`)
+- Next 16 renames `middleware.ts` → `proxy.ts`, BUT `proxy` is locked to the Node.js runtime. This app deploys to Cloudflare Pages (via `@cloudflare/next-on-pages`), which requires the Edge runtime on every non-static route — so the auth guard intentionally stays in `middleware.ts` exporting `middleware` (the legacy convention still compiles to Edge). Don't "modernise" it to `proxy.ts` without also switching off next-on-pages.
 - Server Actions work as expected; Server Components cannot have event handlers
 
 ## What this project is
@@ -54,7 +54,7 @@ Google-style filter tabs (icon + label) replace the old scope ribbon: **All · I
 ## File map
 
 ```
-proxy.ts                  auth guard (matches /search, /profile/*, /collection/*, /link)
+middleware.ts             auth guard, Edge runtime (matches /search, /profile/*, /collection/*, /link)
 app/
   actions.ts              login/logout/saveUrl/getMyCollections/createCollection (Server Actions)
   page.tsx                home — login or search; /?q=… deep-links to /search?q=…

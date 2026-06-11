@@ -59,10 +59,9 @@ That's it. (Or run `npx vercel` from the project root.)
 
 ### Cloudflare Pages
 
-Every route already runs on the **Edge runtime** (`export const runtime = 'edge'`), which
-is exactly what Cloudflare Pages needs — so it deploys via the
-[`@cloudflare/next-on-pages`](https://github.com/cloudflare/next-on-pages) adapter with no
-code changes.
+Every route runs on the **Edge runtime**, and the repo ships a `wrangler.toml` that sets
+the required `nodejs_compat` flag and compatibility date — so there's **nothing to
+configure in the dashboard**.
 
 1. Push this repo to GitHub.
 2. In the Cloudflare dashboard: **Workers & Pages → Create → Pages → Connect to Git**, and
@@ -75,15 +74,20 @@ code changes.
    | Build command | `npx @cloudflare/next-on-pages@1` |
    | Build output directory | `.vercel/output/static` |
 
-4. Under **Settings → Functions**, add the compatibility flag `nodejs_compat` and set a
-   recent compatibility date (e.g. `2024-09-23`) for both Production and Preview.
-5. Deploy.
+4. Deploy. (Compatibility settings come from the committed `wrangler.toml` — no manual
+   flag step needed. If you cloned an older copy, the equivalent dashboard setting is
+   **Settings → Runtime → Compatibility flags → `nodejs_compat`** on both Production and
+   Preview.)
+
+> The auth guard intentionally lives in `middleware.ts` (Edge), not Next 16's `proxy.ts`
+> (which is locked to the Node.js runtime and can't run on Cloudflare's edge). See the
+> note at the top of `middleware.ts`.
 
 To build and preview the Cloudflare output locally:
 
 ```bash
 npx @cloudflare/next-on-pages@1
-npx wrangler pages dev .vercel/output/static --compatibility-flag nodejs_compat
+npx wrangler pages dev .vercel/output/static
 ```
 
 ### Anywhere else
